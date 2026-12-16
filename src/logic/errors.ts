@@ -34,3 +34,7 @@ export const toRequestError = (error: unknown): RequestError => {
     prefersServerMessage(status) && serverMessage ? serverMessage : USER_MESSAGES[kind]
   return { kind, status, message, fields: { ...fields } }
 }
+
+const RETRYABLE: readonly ApiErrorKind[] = ['network', 'server', 'unknown']
+
+export const canRetry = ({ kind }: RequestError): boolean => RETRYABLE.includes(kind)

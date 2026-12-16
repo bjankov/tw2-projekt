@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { errorKindFromStatus, toRequestError } from './errors'
+import type { RequestError } from '../types/api'
+import { canRetry, errorKindFromStatus, toRequestError } from './errors'
 import { ApiError } from '../services/apiError'
 
 describe('errorKindFromStatus', () => {
@@ -54,5 +55,19 @@ describe('toRequestError', () => {
   it('treats anything that is not an ApiError as unknown', () => {
     expect(toRequestError(new TypeError('x is undefined')).kind).toBe('unknown')
     expect(toRequestError('string thrown').kind).toBe('unknown')
+  })
+})
+
+describe('canRetry', () => {
+  const error = (kind: RequestError['kind']): RequestError => ({ kind, status: null, message: '', fields: {} })
+
+  it('offers a retry for problems that may go away', () => {
+    expect(canRetry(error('network'))).toBe(true)
+    expect(canRetry(error('server'))).toBe(true)
+  })
+
+  it('does not offer a retry when repeating cannot help', () => {
+    expect(canRetry(error('notFound'))).toBe(false)
+    expect(canRetry(error('validation'))).toBe(false)
   })
 })

@@ -33,3 +33,11 @@ export interface RequestError {
 }
 
 export type RequestStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
+
+export interface Remote<T> {
+  status: RequestStatus
+  result: T | null
+  error: RequestError | null
+  requestId: string | null
+  key: string | null
+}

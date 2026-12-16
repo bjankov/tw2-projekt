@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Device } from '../types/device'
 import type { ListSort } from '../types/list'
 import { DEVICE_COLUMNS } from '../constants/devices'
@@ -24,7 +25,9 @@ const DevicesTable = ({ devices, sort, onSort }: DevicesTableProps) => (
       <tbody>
         {devices.map((device) => (
           <tr key={device.id}>
-            <td className="font-monospace">{device.serialNumber}</td>
+            <td className="font-monospace">
+              <Link to={`/devices/${device.id}`}>{device.serialNumber}</Link>
+            </td>
             <td>{DEVICE_TYPE_LABELS[device.type]}</td>
             <td>{device.brand}</td>
             <td>{device.model}</td>

@@ -1,9 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit'
 import devicesReducer from './devicesSlice'
+import workOrdersReducer from './workOrdersSlice'
 
 export const store = configureStore({
   reducer: {
     devices: devicesReducer,
+    workOrders: workOrdersReducer,
   },
 })
 

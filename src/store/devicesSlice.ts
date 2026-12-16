@@ -1,24 +1,20 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import type { Paged, RequestError, RequestStatus } from '../types/api'
+import type { Id, Paged, Remote, RequestError } from '../types/api'
 import type { Device } from '../types/device'
 import type { ListQuery } from '../types/list'
 import type { RootState } from './index'
 import { deviceService } from '../services/deviceService'
 import { toRequestError } from '../logic/errors'
-
-interface ListState {
-  status: RequestStatus
-  result: Paged<Device> | null
-  error: RequestError | null
-  requestId: string | null
-}
+import { initialRemote, remoteFulfilled, remotePending, remoteRejected } from '../logic/remote'
 
 interface DevicesState {
-  list: ListState
+  list: Remote<Paged<Device>>
+  detail: Remote<Device>
 }
 
 const initialState: DevicesState = {
-  list: { status: 'idle', result: null, error: null, requestId: null },
+  list: initialRemote(),
+  detail: initialRemote(),
 }
 
 export const fetchDevices = createAsyncThunk<Paged<Device>, ListQuery, { rejectValue: RequestError }>(
@@ -32,36 +28,51 @@ export const fetchDevices = createAsyncThunk<Paged<Device>, ListQuery, { rejectV
   },
 )
 
+export const fetchDevice = createAsyncThunk<Device, Id, { rejectValue: RequestError }>(
+  'devices/fetchOne',
+  async (id, { rejectWithValue }) => {
+    try {
+      return await deviceService.get(id)
+    } catch (error) {
+      return rejectWithValue(toRequestError(error))
+    }
+  },
+)
+
 const devicesSlice = createSlice({
   name: 'devices',
   initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchDevices.pending, (state, action) => ({
+      .addCase(fetchDevices.pending, (state, { meta }) => ({
         ...state,
-        list: { ...state.list, status: 'loading', error: null, requestId: action.meta.requestId },
+        list: remotePending(state.list, meta.requestId),
       }))
-      .addCase(fetchDevices.fulfilled, (state, action) =>
-        action.meta.requestId !== state.list.requestId
-          ? state
-          : { ...state, list: { ...state.list, status: 'succeeded', result: action.payload } },
-      )
-      .addCase(fetchDevices.rejected, (state, action) =>
-        action.meta.requestId !== state.list.requestId
-          ? state
-          : {
-              ...state,
-              list: {
-                ...state.list,
-                status: 'failed',
-                error: action.payload ?? toRequestError(action.error),
-              },
-            },
-      )
+      .addCase(fetchDevices.fulfilled, (state, { meta, payload }) => ({
+        ...state,
+        list: remoteFulfilled(state.list, meta.requestId, payload),
+      }))
+      .addCase(fetchDevices.rejected, (state, { meta, payload, error }) => ({
+        ...state,
+        list: remoteRejected(state.list, meta.requestId, payload ?? toRequestError(error)),
+      }))
+      .addCase(fetchDevice.pending, (state, { meta }) => ({
+        ...state,
+        detail: remotePending(state.detail, meta.requestId, String(meta.arg)),
+      }))
+      .addCase(fetchDevice.fulfilled, (state, { meta, payload }) => ({
+        ...state,
+        detail: remoteFulfilled(state.detail, meta.requestId, payload),
+      }))
+      .addCase(fetchDevice.rejected, (state, { meta, payload, error }) => ({
+        ...state,
+        detail: remoteRejected(state.detail, meta.requestId, payload ?? toRequestError(error)),
+      }))
   },
 })
 
 export const selectDeviceList = (state: RootState) => state.devices.list
+export const selectDeviceDetail = (state: RootState) => state.devices.detail
 
 export default devicesSlice.reducer

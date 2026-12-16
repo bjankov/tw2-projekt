@@ -1,4 +1,4 @@
-import type { RequestStatus } from '../types/api'
+import type { Remote, RequestStatus } from '../types/api'
 
 export type RequestView = 'idle' | 'loading' | 'empty' | 'error' | 'success'
 
@@ -14,3 +14,6 @@ export const requestView = (status: RequestStatus, itemCount: number): RequestVi
       return itemCount === 0 ? 'empty' : 'success'
   }
 }
+
+export const keyedView = (remote: Remote<unknown>, key: string, itemCount: number): RequestView =>
+  remote.key === key ? requestView(remote.status, itemCount) : 'loading'
