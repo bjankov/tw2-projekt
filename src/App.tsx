@@ -1,8 +1,18 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import Layout from './components/Layout'
+import DevicesPage from './pages/DevicesPage'
+import NotFoundPage from './pages/NotFoundPage'
+
 const App = () => (
-  <main className="container py-4">
-    <h1 className="h3">Servisna radionica</h1>
-    <p className="text-body-secondary">API: {import.meta.env.VITE_API_URL}</p>
-  </main>
+  <BrowserRouter>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Navigate to="/devices" replace />} />
+        <Route path="devices" element={<DevicesPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  </BrowserRouter>
 )
 
 export default App
