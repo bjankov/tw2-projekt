@@ -4,11 +4,9 @@ import type { ListQuery } from '../types/list'
 import { request } from './http'
 import { buildQuery } from '../logic/buildQuery'
 
-const WITH_CLIENT = ['client']
-
 export const deviceService = {
   list: (query: ListQuery) =>
-    request<Paged<Device>>('/devices', { params: buildQuery(query, WITH_CLIENT) }),
+    request<Paged<Device>>('/devices', { params: buildQuery(query) }),
 
   get: (id: Id) =>
     request<Device>(`/devices/${id}`, { params: new URLSearchParams({ _expand: 'client' }) }),

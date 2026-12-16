@@ -2,6 +2,8 @@ import type { ListQuery } from '../types/list'
 
 export const PAGE_SIZES = [10, 20, 50] as const
 
+export const SEARCH_DELAY_MS = 300
+
 export const DEFAULT_LIST_QUERY: ListQuery = {
   search: '',
   sortBy: null,

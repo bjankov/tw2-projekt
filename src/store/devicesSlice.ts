@@ -8,7 +8,7 @@ import { toRequestError } from '../logic/errors'
 
 interface ListState {
   status: RequestStatus
-  page: Paged<Device> | null
+  result: Paged<Device> | null
   error: RequestError | null
   requestId: string | null
 }
@@ -18,7 +18,7 @@ interface DevicesState {
 }
 
 const initialState: DevicesState = {
-  list: { status: 'idle', page: null, error: null, requestId: null },
+  list: { status: 'idle', result: null, error: null, requestId: null },
 }
 
 export const fetchDevices = createAsyncThunk<Paged<Device>, ListQuery, { rejectValue: RequestError }>(
@@ -45,7 +45,7 @@ const devicesSlice = createSlice({
       .addCase(fetchDevices.fulfilled, (state, action) =>
         action.meta.requestId !== state.list.requestId
           ? state
-          : { ...state, list: { ...state.list, status: 'succeeded', page: action.payload } },
+          : { ...state, list: { ...state.list, status: 'succeeded', result: action.payload } },
       )
       .addCase(fetchDevices.rejected, (state, action) =>
         action.meta.requestId !== state.list.requestId

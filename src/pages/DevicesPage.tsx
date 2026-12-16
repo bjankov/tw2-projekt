@@ -1,36 +1,93 @@
 import { useCallback, useEffect } from 'react'
 import { useAppDispatch, useAppSelector } from '../hooks/storeHooks'
+import { useListQuery } from '../hooks/useListQuery'
+import { useDebounce } from '../hooks/useDebounce'
 import { fetchDevices, selectDeviceList } from '../store/devicesSlice'
 import { requestView } from '../logic/requestView'
-import { DEFAULT_LIST_QUERY } from '../constants/list'
+import { currentPage, pageRange } from '../logic/pagination'
+import { DEVICE_LIST_OPTIONS, DEVICE_TYPE_OPTIONS } from '../constants/devices'
+import { PAGE_SIZES, SEARCH_DELAY_MS } from '../constants/list'
 import RequestState from '../components/RequestState'
 import DevicesTable from '../components/DevicesTable'
+import SearchBox from '../components/SearchBox'
+import SelectField from '../components/SelectField'
+import Pagination from '../components/Pagination'
+
+const PAGE_SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))
 
 const DevicesPage = () => {
   const dispatch = useAppDispatch()
-  const { status, page, error } = useAppSelector(selectDeviceList)
+  const { status, result, error } = useAppSelector(selectDeviceList)
+  const { query, setSearch, setSort, setPage, setPerPage, setFilter } =
+    useListQuery(DEVICE_LIST_OPTIONS)
+
+  const search = useDebounce(query.search, SEARCH_DELAY_MS)
+  const { sortBy, sortDir, page, perPage } = query
+  const type = query.filters.type ?? ''
 
   const load = useCallback(() => {
-    dispatch(fetchDevices(DEFAULT_LIST_QUERY))
-  }, [dispatch])
+    dispatch(
+      fetchDevices({ search, sortBy, sortDir, page, perPage, filters: type ? { type } : {} }),
+    )
+  }, [dispatch, search, sortBy, sortDir, page, perPage, type])
 
   useEffect(load, [load])
 
-  const devices = page?.data ?? []
+  const devices = result?.data ?? []
+  const summary = result && {
+    ...pageRange(result, perPage),
+    total: result.items,
+    page: currentPage(result),
+    pages: result.pages,
+  }
 
   return (
     <>
       <h1 className="h3 mb-3">Uređaji</h1>
+
+      <div className="row g-2 mb-3">
+        <div className="col-12 col-md-6">
+          <SearchBox
+            label="Pretraga"
+            placeholder="Serijski broj, proizvođač, model…"
+            value={query.search}
+            onChange={setSearch}
+          />
+        </div>
+        <div className="col-7 col-md-4">
+          <SelectField
+            label="Vrsta uređaja"
+            value={type}
+            options={DEVICE_TYPE_OPTIONS}
+            emptyLabel="Sve vrste"
+            onChange={(value) => setFilter('type', value)}
+          />
+        </div>
+        <div className="col-5 col-md-2">
+          <SelectField
+            label="Po stranici"
+            value={String(perPage)}
+            options={PAGE_SIZE_OPTIONS}
+            onChange={(value) => setPerPage(Number(value))}
+          />
+        </div>
+      </div>
+
       <RequestState
         view={requestView(status, devices.length)}
         error={error}
-        emptyMessage="Nema uređaja za prikaz."
+        emptyMessage="Nema uređaja koji odgovaraju upitu."
         onRetry={load}
       >
-        <DevicesTable devices={devices} />
-        <p className="text-body-secondary small">
-          Prikazano {devices.length} od {page?.items ?? 0} uređaja
-        </p>
+        <DevicesTable devices={devices} sort={query} onSort={setSort} />
+        {summary && (
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <p className="text-body-secondary small mb-0">
+              Prikazano {summary.from}–{summary.to} od {summary.total}
+            </p>
+            <Pagination page={summary.page} pages={summary.pages} onPageChange={setPage} />
+          </div>
+        )}
       </RequestState>
     </>
   )

@@ -1,9 +1,7 @@
 import type { ListQuery } from '../types/list'
+import { toSortParam } from './sorting'
 
 type Param = [name: string, value: string]
-
-const sortParam = (sortBy: string | null, sortDir: ListQuery['sortDir']): string =>
-  sortBy ? `${sortDir === 'desc' ? '-' : ''}${sortBy}` : ''
 
 export const buildQuery = (
   { search, sortBy, sortDir, page, perPage, filters }: ListQuery,
@@ -11,7 +9,7 @@ export const buildQuery = (
 ): URLSearchParams => {
   const params: Param[] = [
     ['q', search.trim()],
-    ['_sort', sortParam(sortBy, sortDir)],
+    ['_sort', toSortParam({ sortBy, sortDir })],
     ['_page', String(page)],
     ['_per_page', String(perPage)],
     ...Object.entries(filters),

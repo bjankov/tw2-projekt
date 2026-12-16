@@ -1,21 +1,24 @@
 import type { Device } from '../types/device'
+import type { ListSort } from '../types/list'
+import { DEVICE_COLUMNS } from '../constants/devices'
 import { DEVICE_TYPE_LABELS } from '../constants/labels'
+import SortableHeader from './SortableHeader'
 
 interface DevicesTableProps {
   devices: Device[]
+  sort: ListSort
+  onSort: (field: string) => void
 }
 
-const DevicesTable = ({ devices }: DevicesTableProps) => (
+const DevicesTable = ({ devices, sort, onSort }: DevicesTableProps) => (
   <div className="table-responsive">
     <table className="table table-hover align-middle">
       <caption className="visually-hidden">Popis uređaja</caption>
       <thead>
         <tr>
-          <th scope="col">Serijski broj</th>
-          <th scope="col">Vrsta</th>
-          <th scope="col">Proizvođač</th>
-          <th scope="col">Model</th>
-          <th scope="col">Klijent</th>
+          {DEVICE_COLUMNS.map(({ field, label }) => (
+            <SortableHeader key={field} field={field} label={label} sort={sort} onSort={onSort} />
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -25,7 +28,6 @@ const DevicesTable = ({ devices }: DevicesTableProps) => (
             <td>{DEVICE_TYPE_LABELS[device.type]}</td>
             <td>{device.brand}</td>
             <td>{device.model}</td>
-            <td>{device.client?.name ?? '—'}</td>
           </tr>
         ))}
       </tbody>
