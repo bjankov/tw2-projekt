@@ -11,10 +11,14 @@ interface SelectFieldProps {
   options: readonly Option[]
   onChange: (value: string) => void
   emptyLabel?: string
+  error?: string | null
+  required?: boolean
+  disabled?: boolean
 }
 
-const SelectField = ({ label, value, options, onChange, emptyLabel }: SelectFieldProps) => {
+const SelectField = ({ label, value, options, onChange, emptyLabel, error, required, disabled }: SelectFieldProps) => {
   const id = useId()
+  const errorId = `${id}-error`
   return (
     <>
       <label htmlFor={id} className="form-label">
@@ -22,8 +26,12 @@ const SelectField = ({ label, value, options, onChange, emptyLabel }: SelectFiel
       </label>
       <select
         id={id}
-        className="form-select"
+        className={`form-select${error ? ' is-invalid' : ''}`}
         value={value}
+        required={required}
+        disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         onChange={(event) => onChange(event.target.value)}
       >
         {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
@@ -33,6 +41,11 @@ const SelectField = ({ label, value, options, onChange, emptyLabel }: SelectFiel
           </option>
         ))}
       </select>
+      {error && (
+        <div id={errorId} className="invalid-feedback">
+          {error}
+        </div>
+      )}
     </>
   )
 }

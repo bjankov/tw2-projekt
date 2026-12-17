@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useMatch } from 'react-router'
 import { useAppDispatch, useAppSelector } from '../hooks/storeHooks'
 import { useRouteId } from '../hooks/useRouteId'
 import { fetchDevice, selectDeviceDetail } from '../store/devicesSlice'
@@ -12,6 +12,7 @@ const DeviceDetailPage = () => {
   const id = useRouteId()
   const dispatch = useAppDispatch()
   const detail = useAppSelector(selectDeviceDetail)
+  const editing = useMatch('/devices/:id/edit') !== null
 
   const load = useCallback(() => {
     if (id !== null) dispatch(fetchDevice(id))
@@ -36,9 +37,16 @@ const DeviceDetailPage = () => {
       >
         {device && (
           <>
-            <h1 className="h3 mb-3">
-              {device.brand} {device.model}
-            </h1>
+            <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+              <h1 className="h3 mb-0 me-auto">
+                {device.brand} {device.model}
+              </h1>
+              {!editing && (
+                <Link to="edit" className="btn btn-outline-primary btn-sm">
+                  Uredi
+                </Link>
+              )}
+            </div>
             <DeviceSummary device={device} />
             <div className="mt-4">
               <Outlet />

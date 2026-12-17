@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { Id, Paged, Remote, RequestError } from '../types/api'
-import type { Device } from '../types/device'
+import type { Device, DeviceInput } from '../types/device'
 import type { ListQuery } from '../types/list'
 import type { RootState } from './index'
 import { deviceService } from '../services/deviceService'
@@ -10,11 +10,13 @@ import { initialRemote, remoteFulfilled, remotePending, remoteRejected } from '.
 interface DevicesState {
   list: Remote<Paged<Device>>
   detail: Remote<Device>
+  save: Remote<Device>
 }
 
 const initialState: DevicesState = {
   list: initialRemote(),
   detail: initialRemote(),
+  save: initialRemote(),
 }
 
 export const fetchDevices = createAsyncThunk<Paged<Device>, ListQuery, { rejectValue: RequestError }>(
@@ -39,10 +41,45 @@ export const fetchDevice = createAsyncThunk<Device, Id, { rejectValue: RequestEr
   },
 )
 
+export const createDevice = createAsyncThunk<Device, DeviceInput, { rejectValue: RequestError }>(
+  'devices/create',
+  async (input, { rejectWithValue }) => {
+    try {
+      return await deviceService.create(input)
+    } catch (error) {
+      return rejectWithValue(toRequestError(error))
+    }
+  },
+)
+
+export const updateDevice = createAsyncThunk<Device, { id: Id; input: DeviceInput }, { rejectValue: RequestError }>(
+  'devices/update',
+  async ({ id, input }, { rejectWithValue }) => {
+    try {
+      await deviceService.update(id, input)
+      return await deviceService.get(id)
+    } catch (error) {
+      return rejectWithValue(toRequestError(error))
+    }
+  },
+)
+
+const savePending = (state: DevicesState, requestId: string): DevicesState => ({
+  ...state,
+  save: remotePending(state.save, requestId),
+})
+
+const saveRejected = (state: DevicesState, requestId: string, error: RequestError): DevicesState => ({
+  ...state,
+  save: remoteRejected(state.save, requestId, error),
+})
+
 const devicesSlice = createSlice({
   name: 'devices',
   initialState,
-  reducers: {},
+  reducers: {
+    resetSave: (state) => ({ ...state, save: initialRemote<Device>() }),
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchDevices.pending, (state, { meta }) => ({
@@ -69,10 +106,30 @@ const devicesSlice = createSlice({
         ...state,
         detail: remoteRejected(state.detail, meta.requestId, payload ?? toRequestError(error)),
       }))
+      .addCase(createDevice.pending, (state, { meta }) => savePending(state, meta.requestId))
+      .addCase(createDevice.fulfilled, (state, { meta, payload }) => ({
+        ...state,
+        save: remoteFulfilled(state.save, meta.requestId, payload),
+      }))
+      .addCase(createDevice.rejected, (state, { meta, payload, error }) =>
+        saveRejected(state, meta.requestId, payload ?? toRequestError(error)),
+      )
+      .addCase(updateDevice.pending, (state, { meta }) => savePending(state, meta.requestId))
+      .addCase(updateDevice.fulfilled, (state, { meta, payload }) => ({
+        ...state,
+        save: remoteFulfilled(state.save, meta.requestId, payload),
+        detail: state.detail.key === String(payload.id) ? { ...state.detail, result: payload } : state.detail,
+      }))
+      .addCase(updateDevice.rejected, (state, { meta, payload, error }) =>
+        saveRejected(state, meta.requestId, payload ?? toRequestError(error)),
+      )
   },
 })
 
 export const selectDeviceList = (state: RootState) => state.devices.list
 export const selectDeviceDetail = (state: RootState) => state.devices.detail
+export const selectDeviceSave = (state: RootState) => state.devices.save
+
+export const { resetSave } = devicesSlice.actions
 
 export default devicesSlice.reducer

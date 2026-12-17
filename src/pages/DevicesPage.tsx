@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react'
+import { Link } from 'react-router'
 import { useAppDispatch, useAppSelector } from '../hooks/storeHooks'
 import { useListQuery } from '../hooks/useListQuery'
 import { useDebounce } from '../hooks/useDebounce'
@@ -43,7 +44,12 @@ const DevicesPage = () => {
 
   return (
     <>
-      <h1 className="h3 mb-3">Uređaji</h1>
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 className="h3 mb-0 me-auto">Uređaji</h1>
+        <Link to="/devices/new" className="btn btn-primary btn-sm">
+          Novi uređaj
+        </Link>
+      </div>
 
       <div className="row g-2 mb-3">
         <div className="col-12 col-md-6">

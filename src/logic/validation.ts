@@ -10,6 +10,14 @@ export const required = (value: string, message: string): string | null =>
 export const matches = (value: string, pattern: RegExp, message: string): string | null =>
   pattern.test(value.trim()) ? null : message
 
+export const lengthBetween = (value: string, min: number, max: number, message: string): string | null => {
+  const { length } = value.trim()
+  return length >= min && length <= max ? null : message
+}
+
+export const oneOf = (value: string, allowed: readonly string[], message: string): string | null =>
+  allowed.includes(value) ? null : message
+
 export const firstError = (...checks: (() => string | null)[]): string | null =>
   checks.reduce<string | null>((found, check) => found ?? check(), null)
 
