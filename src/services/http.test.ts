@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { request } from './http'
+import { request, setTokenSource } from './http'
 import { ApiError } from './apiError'
 
 const jsonResponse = (status: number, body: unknown) =>
@@ -18,6 +18,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   fakeFetch.mockReset()
+  setTokenSource(() => null)
 })
 
 const failingRequest = async (): Promise<ApiError> => {
@@ -45,6 +46,14 @@ describe('request', () => {
     expect(init?.headers).toEqual({ 'Content-Type': 'application/json' })
     expect(init?.body).toBe('{"brand":"HP"}')
     expect(result).toEqual({ id: 1 })
+  })
+
+  it('sends the token as a Bearer header when there is a session', async () => {
+    setTokenSource(() => 'abc.def.ghi')
+    fakeFetch.mockResolvedValue(jsonResponse(200, []))
+    await request('/devices')
+    const [, init] = fakeFetch.mock.calls[0]
+    expect(init?.headers).toEqual({ Authorization: 'Bearer abc.def.ghi' })
   })
 
   it('returns null for 204 No Content', async () => {

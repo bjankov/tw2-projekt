@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RequestError } from '../types/api'
-import { canRetry, errorKindFromStatus, toRequestError } from './errors'
+import { canRetry, errorKindFromStatus, isRequestError, toRequestError } from './errors'
 import { ApiError } from '../services/apiError'
 
 describe('errorKindFromStatus', () => {
@@ -69,5 +69,17 @@ describe('canRetry', () => {
   it('does not offer a retry when repeating cannot help', () => {
     expect(canRetry(error('notFound'))).toBe(false)
     expect(canRetry(error('validation'))).toBe(false)
+  })
+})
+
+describe('isRequestError', () => {
+  it('recognises our error objects', () => {
+    expect(isRequestError({ kind: 'server', status: 500, message: 'x', fields: {} })).toBe(true)
+  })
+
+  it('rejects anything else', () => {
+    expect(isRequestError(undefined)).toBe(false)
+    expect(isRequestError({ message: 'x' })).toBe(false)
+    expect(isRequestError('server')).toBe(false)
   })
 })

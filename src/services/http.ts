@@ -10,6 +10,20 @@ interface RequestOptions {
   params?: URLSearchParams
 }
 
+let tokenSource: () => string | null = () => null
+
+export const setTokenSource = (source: () => string | null): void => {
+  tokenSource = source
+}
+
+const buildHeaders = (hasBody: boolean): Record<string, string> => {
+  const token = tokenSource()
+  return {
+    ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  }
+}
+
 const baseUrl = (): string => {
   const url = import.meta.env.VITE_API_URL
   if (!url) throw new Error('VITE_API_URL nije postavljen. Kopirajte .env.example u .env.')
@@ -40,7 +54,7 @@ export async function request<T>(
   try {
     response = await fetch(url, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: buildHeaders(body !== undefined),
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch (cause) {

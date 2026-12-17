@@ -14,7 +14,7 @@ export interface LoginRequest {
   password: string
 }
 
-export interface LoginResponse {
+export interface Session {
   token: string
   user: User
 }

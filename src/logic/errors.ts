@@ -1,5 +1,6 @@
 import type { ApiErrorKind, RequestError } from '../types/api'
 import { ApiError } from '../services/apiError'
+import { isRecord } from './guards'
 
 const USER_MESSAGES: Record<ApiErrorKind, string> = {
   network: 'Poslužitelj nije dostupan. Provjerite je li pokrenut i pokušajte ponovno.',
@@ -35,6 +36,9 @@ export const toRequestError = (error: unknown): RequestError => {
   return { kind, status, message, fields: { ...fields } }
 }
 
-const RETRYABLE: readonly ApiErrorKind[] = ['network', 'server', 'unknown']
+const RETRYABLE: readonly ApiErrorKind[] = ['network', 'server', 'unauthorized', 'unknown']
 
 export const canRetry = ({ kind }: RequestError): boolean => RETRYABLE.includes(kind)
+
+export const isRequestError = (value: unknown): value is RequestError =>
+  isRecord(value) && typeof value.kind === 'string' && typeof value.message === 'string'

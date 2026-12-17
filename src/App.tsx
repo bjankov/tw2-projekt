@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import DevicesPage from './pages/DevicesPage'
 import DeviceDetailPage from './pages/DeviceDetailPage'
 import DeviceWorkOrdersPage from './pages/DeviceWorkOrdersPage'
+import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 const App = () => (
@@ -16,6 +17,7 @@ const App = () => (
             <Route index element={<DeviceWorkOrdersPage />} />
           </Route>
         </Route>
+        <Route path="login" element={<LoginPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
