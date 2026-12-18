@@ -11,12 +11,14 @@ interface DevicesState {
   list: Remote<Paged<Device>>
   detail: Remote<Device>
   save: Remote<Device>
+  removal: Remote<Id>
 }
 
 const initialState: DevicesState = {
   list: initialRemote(),
   detail: initialRemote(),
   save: initialRemote(),
+  removal: initialRemote(),
 }
 
 export const fetchDevices = createAsyncThunk<Paged<Device>, ListQuery, { rejectValue: RequestError }>(
@@ -64,6 +66,18 @@ export const updateDevice = createAsyncThunk<Device, { id: Id; input: DeviceInpu
   },
 )
 
+export const deleteDevice = createAsyncThunk<Id, Id, { rejectValue: RequestError }>(
+  'devices/delete',
+  async (id, { rejectWithValue }) => {
+    try {
+      await deviceService.remove(id)
+      return id
+    } catch (error) {
+      return rejectWithValue(toRequestError(error))
+    }
+  },
+)
+
 const savePending = (state: DevicesState, requestId: string): DevicesState => ({
   ...state,
   save: remotePending(state.save, requestId),
@@ -79,6 +93,7 @@ const devicesSlice = createSlice({
   initialState,
   reducers: {
     resetSave: (state) => ({ ...state, save: initialRemote<Device>() }),
+    resetRemoval: (state) => ({ ...state, removal: initialRemote<Id>() }),
   },
   extraReducers: (builder) => {
     builder
@@ -123,13 +138,26 @@ const devicesSlice = createSlice({
       .addCase(updateDevice.rejected, (state, { meta, payload, error }) =>
         saveRejected(state, meta.requestId, payload ?? toRequestError(error)),
       )
+      .addCase(deleteDevice.pending, (state, { meta }) => ({
+        ...state,
+        removal: remotePending(state.removal, meta.requestId, String(meta.arg)),
+      }))
+      .addCase(deleteDevice.fulfilled, (state, { meta, payload }) => ({
+        ...state,
+        removal: remoteFulfilled(state.removal, meta.requestId, payload),
+      }))
+      .addCase(deleteDevice.rejected, (state, { meta, payload, error }) => ({
+        ...state,
+        removal: remoteRejected(state.removal, meta.requestId, payload ?? toRequestError(error)),
+      }))
   },
 })
 
 export const selectDeviceList = (state: RootState) => state.devices.list
 export const selectDeviceDetail = (state: RootState) => state.devices.detail
 export const selectDeviceSave = (state: RootState) => state.devices.save
+export const selectDeviceRemoval = (state: RootState) => state.devices.removal
 
-export const { resetSave } = devicesSlice.actions
+export const { resetSave, resetRemoval } = devicesSlice.actions
 
 export default devicesSlice.reducer

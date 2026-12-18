@@ -1,10 +1,11 @@
 import { useCallback, useEffect } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useAppDispatch, useAppSelector } from '../hooks/storeHooks'
 import { useListQuery } from '../hooks/useListQuery'
 import { useDebounce } from '../hooks/useDebounce'
 import { fetchDevices, selectDeviceList } from '../store/devicesSlice'
 import { requestView } from '../logic/requestView'
+import { noticeFrom } from '../logic/notice'
 import { currentPage, pageRange } from '../logic/pagination'
 import { DEVICE_LIST_OPTIONS, DEVICE_TYPE_OPTIONS } from '../constants/devices'
 import { PAGE_SIZES, SEARCH_DELAY_MS } from '../constants/list'
@@ -18,6 +19,7 @@ const PAGE_SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ value: String(size), label
 
 const DevicesPage = () => {
   const dispatch = useAppDispatch()
+  const notice = noticeFrom(useLocation().state)
   const { status, result, error } = useAppSelector(selectDeviceList)
   const { query, setSearch, setSort, setPage, setPerPage, setFilter } =
     useListQuery(DEVICE_LIST_OPTIONS)
@@ -50,6 +52,12 @@ const DevicesPage = () => {
           Novi uređaj
         </Link>
       </div>
+
+      {notice && (
+        <div className="alert alert-success" role="status">
+          {notice}
+        </div>
+      )}
 
       <div className="row g-2 mb-3">
         <div className="col-12 col-md-6">
