@@ -1,5 +1,5 @@
-import { useCallback, useEffect } from 'react'
-import { Link, useLocation } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useAppDispatch, useAppSelector } from '../hooks/storeHooks'
 import { useListQuery } from '../hooks/useListQuery'
 import { useDebounce } from '../hooks/useDebounce'
@@ -17,7 +17,9 @@ import Pagination from '../components/Pagination'
 
 const DevicesPage = () => {
   const dispatch = useAppDispatch()
-  const notice = noticeFrom(useLocation().state)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [notice, setNotice] = useState(() => ({ text: noticeFrom(location.state), search: location.search }))
   const { status, result, error } = useAppSelector(selectDeviceList)
   const { query, setSearch, setSort, setPage, setPerPage, setFilter } =
     useListQuery(DEVICE_LIST_OPTIONS)
@@ -33,6 +35,18 @@ const DevicesPage = () => {
   }, [dispatch, search, sortBy, sortDir, page, perPage, type])
 
   useEffect(load, [load])
+
+  // The notice is shown once: drop it from history so a reload doesn't bring it back.
+  useEffect(() => {
+    if (noticeFrom(location.state) !== null) {
+      navigate({ search: location.search }, { replace: true, state: null })
+    }
+  }, [location.state, location.search, navigate])
+
+  // Forget it as soon as the list changes, so Back doesn't show it again.
+  if (notice.text !== null && notice.search !== location.search) {
+    setNotice({ text: null, search: location.search })
+  }
 
   const devices = result?.data ?? []
   const summary = result && {
@@ -51,9 +65,9 @@ const DevicesPage = () => {
         </Link>
       </div>
 
-      {notice && (
+      {notice.text && (
         <div className="alert alert-success" role="status">
-          {notice}
+          {notice.text}
         </div>
       )}
 

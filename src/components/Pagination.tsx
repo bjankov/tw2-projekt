@@ -28,8 +28,10 @@ const Pagination = ({ page, pages, onPageChange }: PaginationProps) => {
           type="button"
           className="page-link"
           aria-label={label}
-          disabled={disabled}
-          onClick={() => onPageChange(target)}
+          aria-disabled={disabled}
+          onClick={() => {
+            if (!disabled) onPageChange(target)
+          }}
         >
           <span aria-hidden="true">{symbol}</span>
         </button>
