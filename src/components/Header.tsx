@@ -21,6 +21,11 @@ const Header = () => {
               Uređaji
             </NavLink>
           </li>
+          <li className="nav-item">
+            <NavLink className={navLinkClass} to="/clients">
+              Klijenti
+            </NavLink>
+          </li>
         </ul>
         {session ? (
           <div className="d-flex align-items-center gap-2">

@@ -1,5 +1,6 @@
 import type { Device } from '../types/device'
 import { DEVICE_TYPE_LABELS } from '../constants/labels'
+import ClientInfo from './ClientInfo'
 
 interface DeviceSummaryProps {
   device: Device
@@ -33,18 +34,7 @@ const DeviceSummary = ({ device }: DeviceSummaryProps) => (
             Klijent
           </h2>
           {device.client ? (
-            <dl className="row mb-0">
-              <dt className="col-5">Ime</dt>
-              <dd className="col-7">{device.client.name}</dd>
-              <dt className="col-5">E-pošta</dt>
-              <dd className="col-7 text-break">
-                <a href={`mailto:${device.client.email}`}>{device.client.email}</a>
-              </dd>
-              <dt className="col-5">Telefon</dt>
-              <dd className="col-7 mb-0">
-                <a href={`tel:${device.client.phone.replaceAll(' ', '')}`}>{device.client.phone}</a>
-              </dd>
-            </dl>
+            <ClientInfo client={device.client} linkToClient />
           ) : (
             <p className="text-body-secondary mb-0">Podaci o klijentu nisu dostupni.</p>
           )}

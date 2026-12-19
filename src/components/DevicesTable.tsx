@@ -9,12 +9,13 @@ interface DevicesTableProps {
   devices: Device[]
   sort: ListSort
   onSort: (field: string) => void
+  caption?: string
 }
 
-const DevicesTable = ({ devices, sort, onSort }: DevicesTableProps) => (
+const DevicesTable = ({ devices, sort, onSort, caption = 'Popis uređaja' }: DevicesTableProps) => (
   <div className="table-responsive">
     <table className="table table-hover align-middle">
-      <caption className="visually-hidden">Popis uređaja</caption>
+      <caption className="visually-hidden">{caption}</caption>
       <thead>
         <tr>
           {DEVICE_COLUMNS.map(({ field, label }) => (

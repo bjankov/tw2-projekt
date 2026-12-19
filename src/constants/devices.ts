@@ -15,8 +15,10 @@ export const DEVICE_COLUMNS: readonly Column[] = [
   { field: 'model', label: 'Model' },
 ]
 
+export const DEVICE_SORT_FIELDS = DEVICE_COLUMNS.map((column) => column.field)
+
 export const DEVICE_LIST_OPTIONS: ListOptions = {
-  sortFields: DEVICE_COLUMNS.map((column) => column.field),
+  sortFields: DEVICE_SORT_FIELDS,
   filterFields: ['type'],
 }
 

@@ -8,14 +8,12 @@ import { requestView } from '../logic/requestView'
 import { noticeFrom } from '../logic/notice'
 import { currentPage, pageRange } from '../logic/pagination'
 import { DEVICE_LIST_OPTIONS, DEVICE_TYPE_OPTIONS } from '../constants/devices'
-import { PAGE_SIZES, SEARCH_DELAY_MS } from '../constants/list'
+import { PAGE_SIZE_OPTIONS, SEARCH_DELAY_MS } from '../constants/list'
 import RequestState from '../components/RequestState'
 import DevicesTable from '../components/DevicesTable'
 import SearchBox from '../components/SearchBox'
 import SelectField from '../components/SelectField'
 import Pagination from '../components/Pagination'
-
-const PAGE_SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))
 
 const DevicesPage = () => {
   const dispatch = useAppDispatch()

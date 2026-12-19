@@ -6,6 +6,8 @@ import DeviceCreatePage from './pages/DeviceCreatePage'
 import DeviceDetailPage from './pages/DeviceDetailPage'
 import DeviceWorkOrdersPage from './pages/DeviceWorkOrdersPage'
 import DeviceEditPage from './pages/DeviceEditPage'
+import ClientsPage from './pages/ClientsPage'
+import ClientDetailPage from './pages/ClientDetailPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -25,6 +27,10 @@ const App = () => (
               <Route path="edit" element={<DeviceEditPage />} />
             </Route>
           </Route>
+        </Route>
+        <Route path="clients">
+          <Route index element={<ClientsPage />} />
+          <Route path=":id" element={<ClientDetailPage />} />
         </Route>
         <Route path="login" element={<LoginPage />} />
         <Route path="*" element={<NotFoundPage />} />
