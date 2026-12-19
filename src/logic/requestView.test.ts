@@ -2,9 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { keyedView, requestView } from './requestView'
 
 describe('requestView', () => {
-  it('passes idle and loading through regardless of item count', () => {
+  it('passes idle through regardless of item count', () => {
     expect(requestView('idle', 0)).toBe('idle')
-    expect(requestView('loading', 5)).toBe('loading')
+    expect(requestView('idle', 5)).toBe('idle')
+  })
+
+  it('shows loading without data and keeps the old data visible while refreshing', () => {
+    expect(requestView('loading', 0)).toBe('loading')
+    expect(requestView('loading', 5)).toBe('refreshing')
   })
 
   it('maps failed to error', () => {
@@ -26,5 +31,9 @@ describe('keyedView', () => {
 
   it('shows loading while the data still belongs to another record', () => {
     expect(keyedView(succeeded, '8', 1)).toBe('loading')
+  })
+
+  it('refreshes in place when the same record is loaded again', () => {
+    expect(keyedView({ ...succeeded, status: 'loading' }, '7', 1)).toBe('refreshing')
   })
 })

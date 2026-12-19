@@ -26,8 +26,14 @@ const RequestState = ({ view, error, emptyMessage, onRetry, children }: RequestS
       return error && <ErrorAlert error={error} onRetry={onRetry} />
     case 'empty':
       return <div className="alert alert-secondary">{emptyMessage}</div>
+    case 'refreshing':
     case 'success':
-      return children
+      // Same wrapper in both cases, so React keeps the content mounted and focus stays where it was.
+      return (
+        <div aria-busy={view === 'refreshing'} className={view === 'refreshing' ? 'opacity-50' : undefined}>
+          {children}
+        </div>
+      )
   }
 }
 

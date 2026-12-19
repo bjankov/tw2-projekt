@@ -79,14 +79,16 @@ const DeviceDetailPage = () => {
                 {device.brand} {device.model}
               </h1>
               {!editing && (
-                <Link to="edit" className="btn btn-outline-primary btn-sm">
-                  Uredi
-                </Link>
-              )}
-              {!editing && session && (
-                <button type="button" className="btn btn-outline-danger btn-sm" onClick={openConfirm}>
-                  Obriši
-                </button>
+                <div className="d-flex gap-2">
+                  <Link to="edit" className="btn btn-outline-primary btn-sm">
+                    Uredi
+                  </Link>
+                  {session && (
+                    <button type="button" className="btn btn-outline-danger btn-sm" onClick={openConfirm}>
+                      Obriši
+                    </button>
+                  )}
+                </div>
               )}
             </div>
             <DeviceSummary device={device} />

@@ -1,13 +1,13 @@
 import type { Remote, RequestStatus } from '../types/api'
 
-export type RequestView = 'idle' | 'loading' | 'empty' | 'error' | 'success'
+export type RequestView = 'idle' | 'loading' | 'refreshing' | 'empty' | 'error' | 'success'
 
 export const requestView = (status: RequestStatus, itemCount: number): RequestView => {
   switch (status) {
     case 'idle':
       return 'idle'
     case 'loading':
-      return 'loading'
+      return itemCount > 0 ? 'refreshing' : 'loading'
     case 'failed':
       return 'error'
     case 'succeeded':
